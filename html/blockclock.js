@@ -342,6 +342,29 @@ function drawMempool() {
     drawTX(tx);
 }
 
+// Color of each mempool tx output dot by scriptPubKey type
+const OUTPUT_COLORS = {
+  nonstandard: '#888888',
+  pubkey: '#ff4444',
+  pubkeyhash: '#ff9900',
+  scripthash: '#ffdd00',
+  multisig: '#ff66cc',
+  nulldata: '#ffffff',
+  anchor: '#00e5cc',
+  witness_v0_keyhash: '#33dd55',
+  witness_v0_scripthash: '#22aaff',
+  witness_v1_taproot: '#aa66ff',
+  witness_unknown: '#ccaa88'
+};
+
+// Print output type names in their colors as a key below the clock
+for (const [type, color] of Object.entries(OUTPUT_COLORS)) {
+  const span = document.createElement('span');
+  span.textContent = type + ' ';
+  span.style.color = color;
+  document.getElementById('key').appendChild(span);
+}
+
 function drawTX(tx) {
   const r = 2;
 
@@ -390,7 +413,8 @@ function drawTX(tx) {
   for (let i = 0; i < l; i++) {
     const rads = (Math.PI * x) / ((i + 55) * 0.15);
     ctx.beginPath();
-    ctx.fillStyle = '#ffffff';
+    const type = tx.outputs[i].scriptPubKey.type;
+    ctx.fillStyle = OUTPUT_COLORS[type] || '#ffffff';
     ctx.arc(
       0,
       0,
