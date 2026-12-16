@@ -20,29 +20,38 @@ window.addEventListener('resize', () => {
 
 // Clicking on canvas finds closest object and opens link
 canvas.onmousedown = (e) => {
+  // Convert click from viewport to canvas drawing coordinates
+  // (accounts for page margin, scroll and any CSS scaling)
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
   // Check blocks first
   for (const block of state.blocks) {
-    if (   e.pageX > block.x
-        && e.pageX < block.x + 110
-        && e.pageY > block.y
-        && e.pageY < block.y + 110) {
+    if (   mx > block.x
+        && mx < block.x + 110
+        && my > block.y
+        && my < block.y + 110) {
       window.open(`https://mempool.space/block/${block.height}`, '_blank');
       return;
     }
   }
 
-  // Find nearest mempool tx
+  // Find mempool tx whose first dot is nearest the click.
+  // On ties the later tx wins because it is drawn on top.
   let hash;
   let distance = Infinity;
   for (const tx of state.mempool) {
-    const d = Math.sqrt(((e.pageX - tx.x)**2) + ((e.pageY - tx.y)**2));
-    if (d < distance) {
+    if (tx.x == null)
+      continue;
+    const d = Math.sqrt(((mx - tx.x)**2) + ((my - tx.y)**2));
+    if (d <= distance) {
       distance = d;
       hash = tx.hash;
     }
   }
 
-  if (hash && (distance < 50))
+  if (hash && (distance < 20))
     window.open(`https://mempool.space/tx/${hash}`, '_blank');
 };
 
